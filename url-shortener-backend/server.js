@@ -4,9 +4,13 @@ const cors = require('cors');
 const app = express();
 app.use(express.json());
 app.use(cors());
-mongoose.connect('mongodb://localhost:27017/urlShortener')
-    .then(() => console.log('MongoDB Connected!'))
-    .catch((err) => console.log('Connection Error:', err));
+require("dotenv").config();
+
+const MONGOURI = process.env.MONGO_URI;
+
+mongoose.connect(MONGOURI)
+    .then(() => console.log("MongoDB Connected!"))
+    .catch((err) => console.log("Connection Error:", err));
 
 const urlSchema = new mongoose.Schema({
     originalUrl: { type: String, required: true },
