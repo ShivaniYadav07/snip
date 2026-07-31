@@ -1,6 +1,6 @@
 
 export const API_BASE = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5001'
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'https://snip-uv9d.onrender.com/'
 ).replace(/\/$/, '');
 
 export class ApiError extends Error {
@@ -106,10 +106,15 @@ export const urlService = {
   }
 };
 
+// Short links resolve through this app's own /[shortCode] route, so the live
+// origin is always the right base. Prefer it over any build-time env value —
+// a stale NEXT_PUBLIC_SITE_URL would otherwise leak localhost into prod links.
 export function shortLinkFor(shortCode) {
   const base =
+    (typeof window !== 'undefined' && window.location.origin) ||
     process.env.NEXT_PUBLIC_SITE_URL ||
-    (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
+    (process.env.NEXT_PUBLIC_VERCEL_URL && `https://${process.env.NEXT_PUBLIC_VERCEL_URL}`) ||
+    'http://localhost:3000';
 
   return `${base.replace(/\/$/, '')}/${shortCode}`;
 }

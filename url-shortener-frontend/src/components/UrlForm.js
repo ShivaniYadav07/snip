@@ -43,7 +43,6 @@ export default function UrlForm({ onCreated }) {
     }
   }
 
-  // The API returns a hard-coded shortUrl; rebuild it from this origin instead.
   const shortUrl = result?.shortCode ? shortLinkFor(result.shortCode) : null;
 
   return (

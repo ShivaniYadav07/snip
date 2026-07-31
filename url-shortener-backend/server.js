@@ -22,6 +22,13 @@ const urlSchema = new mongoose.Schema({
 });
 
 const Url = mongoose.model('Url', urlSchema);
+function publicBaseUrl(req) {
+    const configured = process.env.PUBLIC_BASE_URL;
+    if (configured) return configured.replace(/\/$/, '');
+
+    const proto = req.headers['x-forwarded-proto'] || req.protocol;
+    return `${proto}://${req.get('host')}`;
+}
 
 
 app.get('/', (req, res) => {
@@ -47,7 +54,7 @@ app.post('/api/urls', async (req, res) => {
 
     res.send({
         shortCode,
-        shortUrl: `http://localhost:3000/${shortCode}`
+        shortUrl: `${publicBaseUrl(req)}/${shortCode}`
     })
 })
 
@@ -128,6 +135,8 @@ app.get('/:shortCode', async (req, res) => {
     await url.save()
     res.redirect(url.originalUrl)
 })
-app.listen(5001, () => {
-    console.log("Server is running on port 5001")
+const PORT = process.env.PORT || 5001;
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`)
 });
