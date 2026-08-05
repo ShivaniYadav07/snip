@@ -1,6 +1,6 @@
 
 export const API_BASE = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'https://snip-uv9d.onrender.com/'
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5001'
 ).replace(/\/$/, '');
 
 export class ApiError extends Error {
@@ -64,7 +64,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 export const urlService = {
   list({ search, status, page = 1, limit = 5, signal } = {}) {
     return request(
-      `/api/urls${toQuery({
+      `/api/v1/urls/geturl/${toQuery({
         search,
         status: status === 'all' ? undefined : status,
         page,
@@ -74,25 +74,25 @@ export const urlService = {
     );
   },
   create({ originalUrl, customAlias, expiryDate }) {
-    return request('/api/urls', {
+    return request('/api/v1/urls/createurl', {
       method: 'POST',
       body: { originalUrl, customAlias, expiryDate }
     });
   },
   update(id, { originalUrl, expiryDate }) {
-    return request(`/api/urls/${id}`, {
+    return request(`/api/v1/urls/update/${id}`, {
       method: 'PATCH',
       body: { originalUrl, expiryDate }
     });
   },
 
   remove(id) {
-    return request(`/api/urls/${id}`, { method: 'DELETE' });
+    return request(`/api/v1/urls/delete/${id}`, { method: 'DELETE' });
   },
 
   async stats({ signal } = {}) {
     const { urls = [], total = 0 } = await request(
-      `/api/urls${toQuery({ page: 1, limit: 1000 })}`,
+      `/api/v1/urls/geturl${toQuery({ page: 1, limit: 1000 })}`,
       { signal }
     );
 
@@ -106,9 +106,6 @@ export const urlService = {
   }
 };
 
-// Short links resolve through this app's own /[shortCode] route, so the live
-// origin is always the right base. Prefer it over any build-time env value —
-// a stale NEXT_PUBLIC_SITE_URL would otherwise leak localhost into prod links.
 export function shortLinkFor(shortCode) {
   const base =
     (typeof window !== 'undefined' && window.location.origin) ||
