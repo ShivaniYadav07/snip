@@ -21,7 +21,8 @@ async function CreateUrl(req, res) {
     const newUrl = new Url({
         originalUrl,
         shortCode,
-        expiryDate
+        expiryDate,
+        createdBy: req.user.userId
     })
     await newUrl.save()
 
@@ -34,7 +35,7 @@ async function CreateUrl(req, res) {
 async function SearchUrl(req, res) {
     const { search, status, page = 1, limit = 5 } = req.query;
 
-    let filter = {};
+    let filter = {createdBy: req.userId};
 
     if (search) {
         filter.$or = [

@@ -1,6 +1,8 @@
 const User = require("../models/user.models");
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken")
+const jwt = require("jsonwebtoken");
+const cookie = require('cookie-parser');
+const cookieOptions = require("../config/cookieOpetion");
 
 
 async function Register(req, res) {
@@ -37,15 +39,23 @@ async function Login(req, res) {
     if (!isMatched) {
         return res.status(400).json({ error: 'invalid email or password' })
     }
+    
 
     const token = jwt.sign(
         { userId: user._id, email: user.email },
         process.env.JWT_SECRET,
         { expiresIn: '1d' }
     )
+    res.cookie('token', token, cookieOptions)
+    console.log(res.cookie)
 
     res.json({ message: 'Login Succesfull', token })
 
+}
+
+async function Logout(req, res){
+    res.clearCookie('token', cookieOptions)
+    res.status(200).json({message: 'Logout Successfully'})
 }
 
 async function Profile(req, res) {
@@ -54,4 +64,4 @@ async function Profile(req, res) {
 };
 
 
-module.exports = { Register, Login, Profile };
+module.exports = { Register, Login, Profile, Logout };

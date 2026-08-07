@@ -32,13 +32,13 @@ function toQuery(params) {
   return qs ? `?${qs}` : '';
 }
 
-async function request(path, { method = 'GET', body, signal } = {}) {
+async function request(path, { method = 'GET', body, signal, credentials } = {}) {
   let response;
-
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       signal,
+      credentials,
       cache: 'no-store',
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined
@@ -47,17 +47,14 @@ async function request(path, { method = 'GET', body, signal } = {}) {
     if (err.name === 'AbortError') throw err;
     throw new ApiError(`Can't reach the API at ${API_BASE} — is the server running?`);
   }
-
   const text = await response.text();
   const data = text ? safeJson(text) : null;
-
   if (!response.ok) {
     throw new ApiError(
       data?.error || data?.message || `Request failed (${response.status})`,
       response.status
     );
   }
-
   return data;
 }
 
@@ -105,6 +102,31 @@ export const urlService = {
     return { total, clicks, top };
   }
 };
+
+export const auth = {
+  create({name, email, password}){
+    return request('/api/v1/auth/register', {
+      method: 'POST',
+      body: { name, email, password }
+
+    })
+  },
+
+  get({email,password}){
+    return request('/api/v1/auth/login', {
+      method: 'POST',
+      body: {email, password},
+      credentials: 'include'
+    })
+  },
+
+  remove(){
+    return request('/api/v1/auth/logout', {
+      method: 'DELETE',
+      credentials:'include'
+    })
+  }
+}
 
 export function shortLinkFor(shortCode) {
   const base =

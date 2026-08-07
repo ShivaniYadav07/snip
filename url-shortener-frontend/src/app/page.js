@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { urlService } from '@/lib/api';
+import { auth, urlService } from '@/lib/api';
 import UrlForm from '@/components/UrlForm';
 import Toolbar from '@/components/Toolbar';
 import UrlTable from '@/components/UrlTable';
@@ -9,6 +9,7 @@ import StatCard from '@/components/StatCard';
 import EditUrlModal from '@/components/EditUrlModal';
 import DeleteUrlModal from '@/components/DeleteUrlModal';
 import { AlertIcon, LinkIcon, XIcon } from '@/components/icons';
+import { useRouter } from 'next/navigation';
 
 const REDIRECT_ERRORS = {
   expired: 'That link has expired, so we couldn’t take you there.',
@@ -35,6 +36,7 @@ export default function Home() {
 
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const router = useRouter();
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const reason = params.get('error');
@@ -48,43 +50,43 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timerId = setTimeout(() => {
       setDebouncedSearch(search.trim());
-      setPage(1);
-    }, 400);
+    }, 500);
+    return () => {
+      clearTimeout(timerId)
+    }
+  }, [search])
+  
+  const load =useCallback( async ({ silent = false } = {}) => {
 
-    return () => clearTimeout(timer);
-  }, [search]);
+    if (silent) {
+      setRefreshing(true)
+    } else
+      setLoading(true);
+    setError('')
+    try {
+      const [list, totals] = await Promise.all([
+        urlService.list({ search: debouncedSearch, status, page, limit }),
+        urlService.stats()
+      ])
 
-  const load = useCallback(
-    async ({ silent = false } = {}) => {
-      if (silent) setRefreshing(true);
-      else setLoading(true);
-      setError('');
-
-      try {
-        const [list, totals] = await Promise.all([
-          urlService.list({ search: debouncedSearch, status, page, limit }),
-          urlService.stats()
-        ]);
-
-        setUrls(list.urls ?? []);
-        setTotal(list.total ?? 0);
-        setTotalPages(Math.max(list.totalPages ?? 1, 1));
-        setStats(totals);
-      } catch (err) {
-        setError(err.message);
+      setUrls(list.urls ?? []);
+      setTotal(list.total ?? 0);
+      setTotalPages(Math.max(list.totalPages ?? 1, 1));
+      setStats(totals);
+    } catch (error) {
+      setError(error.message);
         setUrls([]);
         setTotal(0);
         setTotalPages(1);
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    },
-    [debouncedSearch, status, page, limit]
-  );
-
+    }
+    finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [debouncedSearch, status, limit, page])
+  
   useEffect(() => {
     load();
   }, [load]);
@@ -94,6 +96,10 @@ export default function Home() {
     else load({ silent: true });
   }
 
+  async function handleLogout(){
+    await auth.remove();
+    router.replace('/login');
+  }
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950 text-slate-100">
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -119,6 +125,8 @@ export default function Home() {
           <a className="transition hover:text-white" href="#links">My Links</a>
           <a className="transition hover:text-white" href="#stats">Analytics</a>
         </nav>
+
+        <button onClick={handleLogout}>Logout</button>
 
       </header>
 
