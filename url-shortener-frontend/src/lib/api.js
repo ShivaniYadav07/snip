@@ -1,7 +1,21 @@
 
-export const API_BASE = (
+// Absolute origin of the Express API. Needed on the server, where relative
+// URLs are meaningless — the short-link route handler fetches with this.
+export const API_ORIGIN = (
   process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5001'
 ).replace(/\/$/, '');
+
+// In the browser we deliberately use a *relative* base so calls go to this same
+// origin and get proxied by the rewrite in next.config.mjs. That keeps the auth
+// cookie first-party (so the middleware in src/proxy.js can read it) and avoids
+// CORS entirely. On the server there is no origin to be relative to, so we fall
+// back to the absolute URL.
+export const API_BASE = typeof window === 'undefined' ? API_ORIGIN : '';
+
+function apiLabel() {
+  if (API_BASE) return API_BASE;
+  return typeof window !== 'undefined' ? window.location.origin : 'the API';
+}
 
 export class ApiError extends Error {
   constructor(message, status = 0) {
@@ -45,7 +59,7 @@ async function request(path, { method = 'GET', body, signal, credentials = 'incl
     });
   } catch (err) {
     if (err.name === 'AbortError') throw err;
-    throw new ApiError(`Can't reach the API at ${API_BASE} — is the server running?`);
+    throw new ApiError(`Can't reach the API at ${apiLabel()} — is the server running?`);
   }
   const text = await response.text();
   const data = text ? safeJson(text) : null;

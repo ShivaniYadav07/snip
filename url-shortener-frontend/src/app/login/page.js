@@ -30,10 +30,12 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      const login = await auth.get({email, password})
-      setEmail(login.email);
-      setPassword(login.password)
-      router.push('/')
+      await auth.get({email, password})
+      // The router cached "/" while we were logged out, when the middleware
+      // still answered it with a redirect back here. Drop that cache before
+      // navigating, or the push resolves to /login and silently does nothing.
+      router.refresh()
+      router.replace('/')
     } catch (error) {
       setError(error.message)
     } finally{

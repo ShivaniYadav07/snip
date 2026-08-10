@@ -45,21 +45,18 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter()
 
-  const score = scorePassword(form.password);
+  const score = scorePassword(password);
   const strength = score >= 0 ? STRENGTH[score] : null;
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setLoading(true);
-    // TODO: call the signup API here, then redirect.
     try {
-      const register = await auth.create({ name, email, password })
-      setName(register.name);
-      setEmail(register.email);
-      setPassword(register.password);
-      router.push('/')
-
+      await auth.create({ name, email, password })
+      // Same cache-busting as on the login page — see the comment there.
+      router.refresh()
+      router.replace('/')
     } catch (error) {
       setError(error.message)
     }

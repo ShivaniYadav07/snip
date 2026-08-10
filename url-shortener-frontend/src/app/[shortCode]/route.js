@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { API_BASE } from '@/lib/api';
+// Server-side only, so it needs the absolute API origin rather than the
+// relative base the browser uses.
+import { API_ORIGIN } from '@/lib/api';
 
 const RESERVED = new Set([
   'favicon.ico',
@@ -19,7 +21,7 @@ export async function GET(request, { params }) {
   let upstream;
 
   try {
-    upstream = await fetch(`${API_BASE}/${encodeURIComponent(shortCode)}`, {
+    upstream = await fetch(`${API_ORIGIN}/${encodeURIComponent(shortCode)}`, {
       redirect: 'manual',
       cache: 'no-store'
     });
