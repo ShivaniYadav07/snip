@@ -32,7 +32,7 @@ function toQuery(params) {
   return qs ? `?${qs}` : '';
 }
 
-async function request(path, { method = 'GET', body, signal, credentials } = {}) {
+async function request(path, { method = 'GET', body, signal, credentials = 'include' } = {}) {
   let response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
@@ -87,6 +87,12 @@ export const urlService = {
     return request(`/api/v1/urls/delete/${id}`, { method: 'DELETE' });
   },
 
+  qr(shortCode, { size = 320, signal } = {}) {
+    return request(`/api/v1/urls/qr/${encodeURIComponent(shortCode)}${toQuery({ size })}`, {
+      signal
+    });
+  },
+
   async stats({ signal } = {}) {
     const { urls = [], total = 0 } = await request(
       `/api/v1/urls/geturl${toQuery({ page: 1, limit: 1000 })}`,
@@ -126,6 +132,10 @@ export const auth = {
       credentials:'include'
     })
   }
+}
+
+export function qrDownloadUrl(shortCode, size = 1024) {
+  return `${API_BASE}/api/v1/urls/qr/${encodeURIComponent(shortCode)}?format=png&size=${size}`;
 }
 
 export function shortLinkFor(shortCode) {

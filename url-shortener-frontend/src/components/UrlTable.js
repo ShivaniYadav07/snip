@@ -6,11 +6,12 @@ import {
   ClockIcon,
   LinkIcon,
   PencilIcon,
+  QrIcon,
   TrashIcon,
   TrendIcon
 } from '@/components/icons';
 
-export default function UrlTable({ urls, loading, onEdit, onDelete }) {
+export default function UrlTable({ urls, loading, onEdit, onDelete, onShowQr }) {
   if (loading) return <TableSkeleton />;
 
   if (urls.length === 0) {
@@ -109,6 +110,13 @@ export default function UrlTable({ urls, loading, onEdit, onDelete }) {
                       iconClassName="h-3.5 w-3.5"
                       className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:text-white"
                     />
+                    <button
+                      onClick={() => onShowQr(url)}
+                      aria-label={`Show QR code for /${url.shortCode}`}
+                      className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-300 transition hover:border-white/20 hover:text-white"
+                    >
+                      <QrIcon className="h-3.5 w-3.5" />
+                    </button>
                     <button
                       onClick={() => onEdit(url)}
                       aria-label={`Edit /${url.shortCode}`}

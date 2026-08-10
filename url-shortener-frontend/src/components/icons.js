@@ -135,6 +135,27 @@ export function AlertIcon(props) {
   );
 }
 
+export function QrIcon(props) {
+  return (
+    <svg {...stroke} {...props}>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <path d="M14 14h3v3h-3zM18 18h3v3h-3z" />
+    </svg>
+  );
+}
+
+export function DownloadIcon(props) {
+  return (
+    <svg {...stroke} {...props}>
+      <path d="M12 3v12" />
+      <path d="m7 12 5 5 5-5" />
+      <path d="M4 19h16" />
+    </svg>
+  );
+}
+
 export function MailIcon(props) {
   return (
     <svg {...stroke} {...props}>

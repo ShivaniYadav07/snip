@@ -130,7 +130,9 @@ export default function UrlForm({ onCreated }) {
           <div className="mt-6 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.07] p-4 sm:p-5">
             <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-emerald-300">
               <CheckIcon className="h-4 w-4" />
-              Your short link is ready
+              {result.duplicate
+                ? 'You already shortened this link — reusing it'
+                : 'Your short link is ready'}
             </div>
             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a

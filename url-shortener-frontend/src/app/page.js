@@ -8,6 +8,7 @@ import Pagination from '@/components/Pagination';
 import StatCard from '@/components/StatCard';
 import EditUrlModal from '@/components/EditUrlModal';
 import DeleteUrlModal from '@/components/DeleteUrlModal';
+import QrModal from '@/components/QrModal';
 import { AlertIcon, LinkIcon, XIcon } from '@/components/icons';
 import { useRouter } from 'next/navigation';
 
@@ -36,6 +37,7 @@ export default function Home() {
 
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [qrTarget, setQrTarget] = useState(null);
   const router = useRouter();
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -227,6 +229,7 @@ export default function Home() {
               loading={loading}
               onEdit={setEditing}
               onDelete={setDeleting}
+              onShowQr={setQrTarget}
             />
 
             {total > 0 && (
@@ -264,6 +267,13 @@ export default function Home() {
           url={editing}
           onClose={() => setEditing(null)}
           onSaved={() => load({ silent: true })}
+        />
+      )}
+      {qrTarget && (
+        <QrModal
+          key={qrTarget._id}
+          url={qrTarget}
+          onClose={() => setQrTarget(null)}
         />
       )}
       {deleting && (

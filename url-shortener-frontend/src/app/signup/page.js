@@ -47,14 +47,14 @@ export default function SignupPage() {
 
   const score = scorePassword(form.password);
   const strength = score >= 0 ? STRENGTH[score] : null;
- 
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setLoading(true);
     // TODO: call the signup API here, then redirect.
     try {
-      const register = await auth.create({name, email, password})
+      const register = await auth.create({ name, email, password })
       setName(register.name);
       setEmail(register.email);
       setPassword(register.password);
@@ -63,8 +63,8 @@ export default function SignupPage() {
     } catch (error) {
       setError(error.message)
     }
-    finally{
-setLoading(false);
+    finally {
+      setLoading(false);
     }
 
   }
@@ -95,7 +95,7 @@ setLoading(false);
           required
           placeholder="Ada Lovelace"
           value={name ?? ''}
-          onChange={(e)=> {setName(e.target.value)}}
+          onChange={(e) => { setName(e.target.value) }}
         />
 
         <AuthField
@@ -108,7 +108,7 @@ setLoading(false);
           required
           placeholder="you@example.com"
           value={email ?? ''}
-          onChange={(e)=>{setEmail(e.target.value)}}
+          onChange={(e) => { setEmail(e.target.value) }}
         />
 
         <div>
@@ -123,7 +123,7 @@ setLoading(false);
             minLength={8}
             placeholder="At least 8 characters"
             value={password ?? ''}
-            onChange={(e)=>{setPassword(e.target.value)}}
+            onChange={(e) => { setPassword(e.target.value) }}
           />
 
           {strength && (
@@ -132,9 +132,8 @@ setLoading(false);
                 {[0, 1, 2, 3].map((index) => (
                   <span
                     key={index}
-                    className={`h-1 flex-1 rounded-full transition ${
-                      index < score ? strength.bar : 'bg-white/10'
-                    }`}
+                    className={`h-1 flex-1 rounded-full transition ${index < score ? strength.bar : 'bg-white/10'
+                      }`}
                   />
                 ))}
               </div>
